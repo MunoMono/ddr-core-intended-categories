@@ -33,14 +33,13 @@ export function highlight(text, query) {
   if (!query?.trim() || !text) return text;
   const regex = new RegExp(`(${escapeRegExp(query.trim())})`, "gi");
   return (
-    <span
-      dangerouslySetInnerHTML={{
-        __html: String(text).replace(
-          regex,
-          `<mark style="background: yellow; color: inherit;">$1</mark>`
-        ),
-      }}
-    />
+    <span>
+      {String(text).split(regex).map((part, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} style={{ background: "yellow", color: "inherit" }}>{part}</mark>
+        ) : part
+      )}
+    </span>
   );
 }
 
@@ -54,7 +53,7 @@ export function handleDownload(data, filename = "data.csv") {
     console.warn("⚠️ No data available for download.");
     return;
   }
-  const csv = Papa.unparse(data);
+  const csv = Papa.unparse(data, { escapeFormulae: true });
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
